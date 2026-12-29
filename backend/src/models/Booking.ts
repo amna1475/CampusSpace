@@ -3,7 +3,7 @@ import { type HydratedDocument, type InferSchemaType, model, Schema } from "mong
 export const BOOKING_STATUSES = ["pending", "confirmed", "completed"] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
-/** Statuses that occupy a room's time slot. */
+/** Statuses that occupy a room's time slot. Before its start, a completed booking does too. */
 export const ACTIVE_STATUSES: BookingStatus[] = ["pending", "confirmed"];
 
 const bookingSchema = new Schema(

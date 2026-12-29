@@ -16,7 +16,7 @@ interface NewBooking {
 }
 
 /**
- * Creates a booking unless it overlaps an active one for the same room.
+ * Creates a booking unless it overlaps another one that still holds the same room.
  *
  * Checking and then inserting is not safe alone: two simultaneous requests could
  * both see a free slot. Each transaction therefore first writes to the room
@@ -34,9 +34,11 @@ export async function createBooking({ userId, resourceId, startTime, endTime }: 
       if (!resource) throw new AppError(404, "NOT_FOUND", "Study room not found.");
 
       // Slots overlap when each starts before the other ends; back-to-back slots do not.
+      // Completing a booking frees its room only once it has started, so that marking a future
+      // booking as completed cannot let someone else take the same slot.
       const conflict = await Booking.exists({
         resourceId,
-        status: { $in: ACTIVE_STATUSES },
+        $or: [{ status: { $in: ACTIVE_STATUSES } }, { startTime: { $gt: new Date() } }],
         startTime: { $lt: endTime },
         endTime: { $gt: startTime },
       }).session(session);

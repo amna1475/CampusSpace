@@ -94,12 +94,21 @@ describe("conflicts", () => {
     expect((await book(2, 4, otherRoomId)).status).toBe(201);
   });
 
-  test("a confirmed booking still blocks the slot, a completed one does not", async () => {
+  test("a future booking blocks the slot in every status, even completed", async () => {
     const { id } = (await book(2, 4)).body.data;
     await setStatus(id, "confirmed");
-    expect((await book(2, 4)).status).toBe(409);
+    expect((await book(3, 5)).status).toBe(409);
+    expect((await setStatus(id, "completed")).status).toBe(200);
+    expect((await book(3, 5)).status).toBe(409);
+  });
+
+  test("a booking completed early, after it started, frees the rest of its slot", async () => {
+    // at() counts from tomorrow, so -24 is now
+    const running = { userId: "a".repeat(24), resourceId: roomId, startTime: at(-25), endTime: at(-22) };
+    const { id } = await Booking.create({ ...running, status: "confirmed" });
+    expect((await book(-23, -22)).status).toBe(409);
     await setStatus(id, "completed");
-    expect((await book(2, 4)).status).toBe(201);
+    expect((await book(-23, -22)).status).toBe(201);
   });
 
   test("only one of many simultaneous overlapping requests succeeds", async () => {

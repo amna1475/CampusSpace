@@ -6,6 +6,9 @@ CSC337 Advanced Web Technologies, lab final project
 - **Registration:** FA23-BCS-016
 - **Variant:** 2 (resource: Study Room, conflict rule: overlapping time slots return HTTP 409)
 
+- **Live site:** https://campus-space-seven.vercel.app
+- **Live API:** https://campus-space-iuus.onrender.com/api/v1/health
+
 ## Structure
 
 ```
@@ -54,6 +57,8 @@ npm run seed
 | `student1` | `pass1234` | Student |
 | `staff1` | `pass1234` | Staff |
 
+To use both accounts side by side, log in to the second one in a private (Incognito) window or another browser. Tabs of one browser share the same session cookie, so they are always logged in as the same user.
+
 ## Run
 
 Use two terminals. Start the backend first, also before `npm run build` in `frontend`, so that the ISR page is built with real data.
@@ -88,13 +93,82 @@ The first backend `npm test` downloads a MongoDB test server (about 900 MB) unle
 
 Before the first end-to-end run, install the test browser from `frontend`: `npx playwright install chromium`. To use Microsoft Edge instead, without a download: `$env:PLAYWRIGHT_CHANNEL="msedge"`. End-to-end tests use the real backend with seeded data. They reuse both apps if they are running and start them otherwise. Each run adds two bookings far in the future to that database. [evidence/README.md](evidence/README.md) explains how to capture the results.
 
-## Status
+## Deployment
 
-- [x] Phase 1: project setup
-- [x] Phase 2: database models, seed data, authentication
-- [x] Phase 3: resource and booking API, 409 conflict rule, logging
-- [x] Phase 4: frontend pages, NextAuth, optimistic updates, [DECISIONS.md](DECISIONS.md)
-- [x] Phase 5: optimistic booking form on the room page and dashboard
-- [x] Phase 6: component and end-to-end tests
-- [x] Phase 7: health check and structured logging
-- [ ] Deployment
+Deploy the backend first. Both services deploy again when `main` is pushed to GitHub.
+
+**Backend on Render** (Web Service)
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `backend` |
+| Build Command | `npm install && npm run build` |
+| Start Command | `npm start` |
+| Health Check Path | `/api/v1/health` |
+| Environment | `MONGODB_URI`, `JWT_SECRET` (32 characters or more), `CORS_ORIGIN=https://campus-space-seven.vercel.app` |
+
+`backend/.npmrc` makes npm install TypeScript even though Render sets `NODE_ENV=production`. MongoDB Atlas must allow Render's IP addresses under Network Access. To seed the live database, put its `MONGODB_URI` in `backend/.env` and run `npm run seed` locally.
+
+**Frontend on Vercel** (build settings in `frontend/vercel.json`)
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `frontend` |
+| Environment | `API_BASE_URL=https://campus-space-iuus.onrender.com`, `NEXTAUTH_URL=https://campus-space-seven.vercel.app`, `NEXTAUTH_SECRET` |
+
+Check the result. The first request may return 503 while a sleeping Render service starts:
+
+```powershell
+curl.exe -i -H "x-correlation-id: exam-FA23-BCS-016" https://campus-space-seven.vercel.app/api/health
+```
+
+## Final checklist
+
+Checked on 29 December 2026.
+
+**Q1: App Router and rendering**
+
+- [x] Next.js App Router, TypeScript, Tailwind CSS
+- [x] Landing, resources, resource detail and dashboard pages
+- [x] Shared navbar and footer (`src/app/layout.tsx`)
+- [x] Name and registration on every page (`Footer.tsx`)
+- [x] SSG `/`, ISR `/resources`, SSR `/resources/[id]` and `/staff`, Client Component `/dashboard`
+- [x] Custom 404 (`not-found.tsx`), also for unknown rooms
+- [x] Rendering strategy table in [DECISIONS.md](DECISIONS.md)
+
+**Q2: Data and authentication**
+
+- [x] Booking list with TanStack Query (`useMyBookings.ts`)
+- [x] Optimistic booking with rollback (`useCreateBooking.ts`)
+- [x] The API's exact 409 message is shown for overlapping time slots (`BookingForm.tsx`)
+- [x] NextAuth Credentials provider, with the role in the session (`lib/auth.ts`)
+- [x] `/dashboard` and `/staff` protected in `src/proxy.ts`, Next.js 16's name for `middleware.ts`
+- [x] Staff role checked on the server in `/staff` and in the Route Handlers
+- [x] Roles checked again by the Express API (`backend/src/middleware/auth.ts`)
+
+**Q3: Testing**
+
+- [x] Jest and React Testing Library component tests (two required, four files present)
+- [x] Playwright end-to-end tests (one required, 14 present)
+- [x] `npm test` in `frontend` runs both kinds
+- [x] Screenshot instructions in [evidence/README.md](evidence/README.md)
+- [ ] Retake `evidence/tests.png`: it shows 11 unit tests, from before the health and logging tests were added
+
+**Q4: Monitoring and deployment**
+
+- [x] `/api/health` returns 200, or 503 when the API is down
+- [x] Pino JSON logs, two or more per request with the same correlation ID
+- [x] Correlation ID set in `src/proxy.ts`, returned in the response header and forwarded to the API
+- [x] Real output in [evidence/logs.txt](evidence/logs.txt)
+- [x] Frontend live on Vercel, backend live on Render
+
+**Results of the last run**
+
+| Check | Result |
+| --- | --- |
+| Backend typecheck, build | passed |
+| Backend `npm test` | 47 passed |
+| Frontend lint, typecheck, build | passed |
+| Frontend `npm test` | 22 unit and 14 end-to-end passed |
+
+The end-to-end tests ran against the production build, the real API and a temporary seeded database. On the live site, both logins, the role redirects, the 404 pages and the healthy response were checked. The 503 response was checked locally.

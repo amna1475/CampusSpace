@@ -9,7 +9,11 @@ export default async function globalSetup() {
   await mkdir(cache, { recursive: true });
   const dbPath = await mkdtemp(path.join(cache, "test-db-"));
 
-  const mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 }, instanceOpts: [{ dbPath }] });
+  const mongo = await MongoMemoryReplSet.create({
+    replSet: { count: 1 },
+    // The default of 10 seconds is too short on a busy computer or a first start.
+    instanceOpts: [{ dbPath, launchTimeout: 60_000 }],
+  });
   process.env.TEST_MONGODB_URI = mongo.getUri();
   (globalThis as { __MONGO__?: MongoMemoryReplSet }).__MONGO__ = mongo;
 }
