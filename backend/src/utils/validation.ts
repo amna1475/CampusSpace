@@ -9,9 +9,30 @@ export const objectId = z
   .length(24, "Invalid ID")
   .refine((value) => isValidObjectId(value), "Invalid ID");
 
+// One spelling per account: registration numbers in capitals, everything else in lowercase.
+const normaliseUsername = (value: string) =>
+  /^[a-z]{2}\d{2}-[a-z]{2,4}-\d{3}$/i.test(value) ? value.toUpperCase() : value.toLowerCase();
+
 export const loginSchema = z.object({
-  username: z.string().trim().min(1, "Username is required"),
+  username: z.string().trim().min(1, "Username is required").transform(normaliseUsername),
   password: z.string().min(1, "Password is required"),
+});
+
+// Unknown fields such as "role" are dropped.
+export const registerSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .regex(
+      /^[\w-]{3,20}$/,
+      "Username must be 3 to 20 letters, numbers, hyphens or underscores, without spaces.",
+    )
+    .transform(normaliseUsername),
+  password: z
+    .string()
+    .min(8, "Password must have at least 8 characters.")
+    // bcrypt ignores everything after 72 bytes
+    .refine((value) => Buffer.byteLength(value) <= 72, "Password is too long."),
 });
 
 export const paginationSchema = z.object({

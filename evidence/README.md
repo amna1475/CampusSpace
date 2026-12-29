@@ -2,7 +2,7 @@
 
 `tests.png` shows the terminal after `npm test` in `frontend`: the component tests (Jest) followed by the end-to-end tests (Playwright).
 
-It is from before the health and logging tests were added, so it shows 11 unit tests instead of 22. Retake it with the steps below.
+It is from before the health, logging and signup tests were added, so it shows 11 unit and 14 end-to-end tests instead of 26 and 15. Retake it with the steps below.
 
 It was captured from a run against the production build, the real Express API and a temporary, seeded MongoDB database.
 
@@ -24,4 +24,4 @@ It was captured from a run against the production build, the real Express API an
 5. Press **Windows + Shift + S** and drag over the terminal.
 6. Click the notification that appears, then the save icon, and save the picture as `E:\CampusSpace\evidence\tests.png`.
 
-The end-to-end tests use the real database. Each run adds two bookings for `student1`, far in the future.
+The end-to-end tests use the real database. Each run adds three bookings, far in the future, and one student named `e2e-...`.

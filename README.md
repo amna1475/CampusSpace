@@ -57,6 +57,8 @@ npm run seed
 | `student1` | `pass1234` | Student |
 | `staff1` | `pass1234` | Staff |
 
+New students can create their own account at `/signup`. The suggested username is the registration number, but any free name works. Signup always creates a student; staff accounts only come from the seed.
+
 To use both accounts side by side, log in to the second one in a private (Incognito) window or another browser. Tabs of one browser share the same session cookie, so they are always logged in as the same user.
 
 ## Run
@@ -91,7 +93,7 @@ Both apps write JSON logs with Pino. The frontend logs `Request received` and `R
 
 The first backend `npm test` downloads a MongoDB test server (about 900 MB) unless it is already cached in `~/.cache/mongodb-binaries`.
 
-Before the first end-to-end run, install the test browser from `frontend`: `npx playwright install chromium`. To use Microsoft Edge instead, without a download: `$env:PLAYWRIGHT_CHANNEL="msedge"`. End-to-end tests use the real backend with seeded data. They reuse both apps if they are running and start them otherwise. Each run adds two bookings far in the future to that database. [evidence/README.md](evidence/README.md) explains how to capture the results.
+Before the first end-to-end run, install the test browser from `frontend`: `npx playwright install chromium`. To use Microsoft Edge instead, without a download: `$env:PLAYWRIGHT_CHANNEL="msedge"`. End-to-end tests use the real backend with seeded data. They reuse both apps if they are running and start them otherwise. Each run adds three bookings far in the future and one student named `e2e-...` to that database. [evidence/README.md](evidence/README.md) explains how to capture the results.
 
 ## Deployment
 
@@ -143,16 +145,17 @@ Checked on 29 December 2026.
 - [x] The API's exact 409 message is shown for overlapping time slots (`BookingForm.tsx`)
 - [x] NextAuth Credentials provider, with the role in the session (`lib/auth.ts`)
 - [x] `/dashboard` and `/staff` protected in `src/proxy.ts`, Next.js 16's name for `middleware.ts`
+- [x] Extra: student signup at `/signup`, with a 409 for a taken username
 - [x] Staff role checked on the server in `/staff` and in the Route Handlers
 - [x] Roles checked again by the Express API (`backend/src/middleware/auth.ts`)
 
 **Q3: Testing**
 
-- [x] Jest and React Testing Library component tests (two required, four files present)
-- [x] Playwright end-to-end tests (one required, 14 present)
+- [x] Jest and React Testing Library component tests (two required, five files present)
+- [x] Playwright end-to-end tests (one required, 15 present)
 - [x] `npm test` in `frontend` runs both kinds
 - [x] Screenshot instructions in [evidence/README.md](evidence/README.md)
-- [ ] Retake `evidence/tests.png`: it shows 11 unit tests, from before the health and logging tests were added
+- [ ] Retake `evidence/tests.png`: it shows 11 unit tests, from before the health, logging and signup tests were added
 
 **Q4: Monitoring and deployment**
 
@@ -167,8 +170,8 @@ Checked on 29 December 2026.
 | Check | Result |
 | --- | --- |
 | Backend typecheck, build | passed |
-| Backend `npm test` | 47 passed |
+| Backend `npm test` | 58 passed |
 | Frontend lint, typecheck, build | passed |
-| Frontend `npm test` | 22 unit and 14 end-to-end passed |
+| Frontend `npm test` | 26 unit and 15 end-to-end passed |
 
 The end-to-end tests ran against the production build, the real API and a temporary seeded database. On the live site, both logins, the role redirects, the 404 pages and the healthy response were checked. The 503 response was checked locally.
