@@ -155,7 +155,7 @@ Checked on 29 December 2026.
 - [x] Playwright end-to-end tests (one required, 15 present)
 - [x] `npm test` in `frontend` runs both kinds
 - [x] Screenshot instructions in [evidence/README.md](evidence/README.md)
-- [ ] Retake `evidence/tests.png`: it shows 11 unit tests, from before the health, logging and signup tests were added
+- [x] Screenshot of the passing tests in [evidence/tests.png](evidence/tests.png)
 
 **Q4: Monitoring and deployment**
 

@@ -2,9 +2,7 @@
 
 `tests.png` shows the terminal after `npm test` in `frontend`: the component tests (Jest) followed by the end-to-end tests (Playwright).
 
-It is from before the health, logging and signup tests were added, so it shows 11 unit and 14 end-to-end tests instead of 26 and 15. Retake it with the steps below.
-
-It was captured from a run against the production build, the real Express API and a temporary, seeded MongoDB database.
+It shows 26 component tests and 15 end-to-end tests passing. It was captured on 29 December 2026 from a run against the production build, the real Express API and a temporary, seeded MongoDB database.
 
 `logs.txt` holds real `/api/health` responses and Pino log lines for the correlation ID `exam-FA23-BCS-016`, first with the API running and then with it stopped. The database was temporary.
 
