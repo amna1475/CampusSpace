@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# builds
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets: only the .example files are committed
+.env
+.env.*
+!.env.example
+
+# tests
+coverage/
+test-results/
+playwright-report/
+
+# misc
+*.log
+.DS_Store
+.vercel/
+.vscode/

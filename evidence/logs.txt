@@ -1,0 +1,41 @@
+# Real output captured from the production build (next start) and the Express API.
+
+## 1. API running
+> curl.exe -i -H "x-correlation-id: exam-FA23-BCS-016" http://localhost:3000/api/health
+HTTP/1.1 200 OK
+x-correlation-id: exam-FA23-BCS-016
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Tue, 29 Dec 2026 10:04:23 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"healthy","uptime":2.4949408,"timestamp":"2026-12-29T10:04:23.233Z","dependencies":{"api":"up"}}
+
+### Frontend log
+{"level":30,"time":1798538663205,"pid":9448,"hostname":"DESKTOP-LFV4KPN","correlationId":"exam-FA23-BCS-016","method":"GET","path":"/api/health","msg":"Request received"}
+{"level":30,"time":1798538663234,"pid":9448,"hostname":"DESKTOP-LFV4KPN","correlationId":"exam-FA23-BCS-016","method":"GET","path":"/api/health","statusCode":200,"durationMs":29,"msg":"Request completed"}
+
+### Backend log (same ID, forwarded by the frontend)
+{"level":30,"time":1798538663227,"pid":29992,"hostname":"DESKTOP-LFV4KPN","correlationId":"exam-FA23-BCS-016","req":{"method":"GET","url":"/api/v1/health"},"res":{"statusCode":200},"responseTime":2,"msg":"request completed"}
+
+## 2. API stopped
+> curl.exe -i -H "x-correlation-id: exam-FA23-BCS-016" http://localhost:3000/api/health
+HTTP/1.1 503 Service Unavailable
+x-correlation-id: exam-FA23-BCS-016
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Tue, 29 Dec 2026 10:05:14 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"unhealthy","uptime":54.1953561,"timestamp":"2026-12-29T10:05:14.934Z","dependencies":{"api":"down"}}
+
+### Frontend log
+{"level":30,"time":1798538714930,"pid":9448,"hostname":"DESKTOP-LFV4KPN","correlationId":"exam-FA23-BCS-016","method":"GET","path":"/api/health","msg":"Request received"}
+{"level":40,"time":1798538714933,"pid":9448,"hostname":"DESKTOP-LFV4KPN","correlationId":"exam-FA23-BCS-016","err":{"type":"TypeError","message":"fetch failed: ","stack":"TypeError: fetch failed\n    at node:internal/deps/undici/undici:15270:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async E:\\CampusSpace\\frontend\\.next\\server\\chunks\\_1y5_49ip8l9oe._.js:1:6529\n    at async E:\\CampusSpace\\frontend\\.next\\server\\chunks\\_1y5_49ip8l9oe._.js:1:6496\n    at async E:\\CampusSpace\\frontend\\.next\\server\\chunks\\_1xeu9l0bz99-2._.js:1:124435\n    at async r5.renderToResponse (E:\\CampusSpace\\frontend\\node_modules\\next\\dist\\compiled\\next-server\\app-route-turbo.runtime.prod.js:5:17069)\n    at async r5.executeRequest (E:\\CampusSpace\\frontend\\node_modules\\next\\dist\\compiled\\next-server\\app-route-turbo.runtime.prod.js:5:20226)\n    at async _ (E:\\CampusSpace\\frontend\\.next\\server\\chunks\\_1y5_49ip8l9oe._.js:1:3092)\n    at async r5.handleResponse (E:\\CampusSpace\\frontend\\node_modules\\next\\dist\\compiled\\next-server\\app-route-turbo.runtime.prod.js:1:130476)\n    at async E:\\CampusSpace\\frontend\\.next\\server\\chunks\\_1y5_49ip8l9oe._.js:1:4152\ncaused by: AggregateError [ECONNREFUSED]: \n    at internalConnectMultiple (node:net:1135:18)\n    at afterConnectMultiple (node:net:1716:7)\n    at TCPConnectWrap.callbackTrampoline (node:internal/async_hooks:130:17)"},"msg":"API health check failed"}
+{"level":50,"time":1798538714934,"pid":9448,"hostname":"DESKTOP-LFV4KPN","correlationId":"exam-FA23-BCS-016","method":"GET","path":"/api/health","statusCode":503,"durationMs":4,"msg":"Request completed"}

@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* Design tokens. Every colour, font, radius and shadow in the app comes from here. */
+@theme {
+  /* Brand palette */
+  --color-forest: #173d35;
+  --color-ivory: #f7f5ef;
+  --color-terracotta: #b96b4d;
+  --color-sage: #a8b8a2;
+  --color-sand: #e5d8c5;
+  --color-charcoal: #26332e;
+
+  /* Shades derived from the palette, for hover states, tints and readable small text */
+  --color-forest-deep: #0f2c26;
+  --color-paper: #fefdfa;
+  --color-muted: #55625b;
+  --color-field: #7b8980;
+  --color-sage-tint: #e7ece3;
+  --color-terracotta-tint: #f7ebe4;
+  --color-terracotta-deep: #87452c;
+  --color-amber-tint: #f6e3b8;
+  --color-amber-deep: #6a4508;
+
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-public-sans), system-ui, "Segoe UI", Arial, sans-serif;
+
+  --text-display: clamp(2.75rem, 1.6rem + 4.2vw, 4.5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.025em;
+  --text-title: clamp(2rem, 1.6rem + 1.5vw, 2.75rem);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.015em;
+  --text-heading: 1.625rem;
+  --text-heading--line-height: 1.2;
+
+  --spacing-gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --spacing-section: clamp(3.5rem, 7vw, 5.5rem);
+  --container-page: 75rem;
+
+  --radius-control: 4px;
+  --radius-card: 6px;
+  --shadow-float: 0 10px 30px -12px rgb(23 61 53 / 0.28);
+}
+
+@layer base {
+  body {
+    @apply bg-ivory font-sans text-charcoal antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-medium text-forest text-balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-ivory);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  /* The search box has its own clear button */
+  input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-page px-gutter;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-transparent px-5 py-2 text-[0.9375rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+  }
+  .btn-primary {
+    @apply bg-forest text-ivory enabled:hover:bg-forest-deep [a&]:hover:bg-forest-deep;
+  }
+  .btn-secondary {
+    @apply border-forest bg-transparent text-forest enabled:hover:bg-sage-tint [a&]:hover:bg-sage-tint;
+  }
+  .btn-small {
+    @apply min-h-9 px-3.5 py-1.5 text-sm;
+  }
+
+  .input {
+    @apply block min-h-11 w-full rounded-control border border-field bg-paper px-3 py-2 text-base text-charcoal placeholder:text-muted aria-invalid:border-terracotta-deep;
+  }
+
+  .card {
+    @apply rounded-card border border-sand bg-paper;
+  }
+
+  .link {
+    @apply font-semibold text-forest underline decoration-terracotta decoration-2 underline-offset-4 hover:decoration-forest;
+  }
+
+  .skeleton {
+    @apply rounded-control bg-sand/60 motion-safe:animate-pulse;
+  }
+}
